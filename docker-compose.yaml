@@ -1,8 +1,9 @@
+
 services:
   my-app:
     build: ./app
     ports:
-      - 8000:4000/tcp
+      - "8000:4000"
     depends_on:
       my-postgres:
         condition: service_healthy
@@ -10,11 +11,11 @@ services:
       - db.env
 
   my-postgres:
-    image: postgres
+    image: postgres:18
     volumes:
       - my-postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U my-admin-user -d my-database"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,3 +24,4 @@ services:
 
 volumes:
   my-postgres-data: null
+
